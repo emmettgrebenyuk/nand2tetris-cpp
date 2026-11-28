@@ -12,7 +12,6 @@ CHIP Bit {
     IN in, load;
     OUT out;
 
-    PARTS:
-    DFF(in=muxOut, out=out1, out=out);
-    Mux(a=out1, b=in, sel=load, out=muxOut);
+    
+	BUILTIN Bit;
 }
