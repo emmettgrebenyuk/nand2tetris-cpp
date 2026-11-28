@@ -5,14 +5,32 @@
 #include "parser.h"
 
 using namespace std;
+using namespace Assembler;
 
-Parser::Parser(const istrean& inFile) {
-    advance();
+// print out an instruction
+void printInstruction(Instruction inst) {
+std::cout << "Type: " << static_cast<int>(inst.type) << std::endl;
+std::cout << "Symbol: " << inst.symbol << std::endl;
+std::cout << "Dest: " << inst.dest << std::endl;
+std::cout << "Comp: " << inst.comp << std::endl;
+std::cout << "Jump: " << inst.jump << std::endl;
 }
 
+Parser::Parser(istream& inF) : inFile(inF) {
+    getline(inFile, nextLine);
+    nextLine = cleanLine(nextLine);
+}
 
-bool Parser::hasMoreInstructions() {
-    return !nextLine.is_empty();
+void Parser::printParser() const {
+    cout << "hasMoreInstructions: " << hasMoreInstructions() << endl;
+    cout << "currentInst: " << endl;
+    printInstruction(currentInst);
+    cout << endl;
+    cout << "nextLine: " << nextLine << endl;
+}
+
+bool Parser::hasMoreInstructions() const {
+    return !nextLine.empty();
 }
 
 // translate a raw line of text into an Instruction
@@ -40,7 +58,7 @@ Instruction lineToInst(string line) {
     else {
         returnInst.type = InstType::C_INST;
 
-        int equalI;
+        size_t equalI;
         equalI = line.find("=");
         // if there is a "="
         if(equalI != string::npos) {
@@ -51,7 +69,7 @@ Instruction lineToInst(string line) {
             line = line.substr(equalI+1);
         }
 
-        int semiColonI;
+        size_t semiColonI;
         semiColonI = line.find(";");
         // if there is a ";"
         if(semiColonI != string::npos) {
@@ -82,7 +100,7 @@ void Parser::advance() {
     nextLine.clear();
     while(getline(inFile, nextLine)) {
         string goodLine = cleanLine(nextLine);
-        if(!goodLine.is_empty()) {
+        if(!goodLine.empty()) {
             nextLine = goodLine;
             break;
         }
@@ -91,10 +109,10 @@ void Parser::advance() {
 
 // cleanLine(line) gets rid of spaces and comments
 string Parser::cleanLine(string line) {
-    int commentI = line.find("//");
-    string cleanLine = (commentI == string::npos) ? line : substring(0, commentI);
+    size_t commentI = line.find("//");
+    string cleanLine = (commentI == string::npos) ? line : line.substr(0, commentI);
 
-    std::erase_if(cleanLine, [](unsigned char c) {return std::isspace(c)})
+    std::erase_if(cleanLine, [](unsigned char c) {return std::isspace(c);});
 
     return cleanLine;
 }
