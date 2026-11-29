@@ -1,12 +1,15 @@
+#pragma once
+
 #include <fstream>
 #include <iostream>
 #include <string>
+#include "symbolTable.h"
 
 namespace Assembler {
   // all possible instruction types
   enum class InstType {
-    A_INST,  // A instruction, like @17
-    C_INST   // C instruction, like D=A+1
+    A_INST,  // A instruction   @17
+    C_INST,  // C instruction   D=A+1
   };
 
   std::ostream& operator<<(std::ostream& os, InstType type);
@@ -34,7 +37,7 @@ namespace Assembler {
   // machine code.
   class Parser {
     public:
-      Parser(std::istream& inFile);
+      Parser(std::istream& inFile, SymbolTable& symbols);
 
       void printParser(std::ostream& outStream) const;
       bool hasMoreInstructions() const;
@@ -44,8 +47,10 @@ namespace Assembler {
 
     private:
       std::istream& inFile;
+      SymbolTable& symbols;
       Instruction currentInst;
       std::string nextLine;
       std::string cleanLine(std::string line);
+      Instruction lineToInst(std::string line, int lineNum);
   };
 };

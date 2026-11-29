@@ -1,7 +1,10 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <charconv>
+#include <algorithm>
 #include "parser.h"
+#include "symbolTable.h"
 
 namespace Assembler {
     std::ostream& operator<<(std::ostream& os, InstType type) {
@@ -13,7 +16,7 @@ namespace Assembler {
     }
 
     // print an entire instruction, including empty fields
-    // e.g. print "dest: null" for an a-instruction
+    // e.g. print "Dest: " for an a-instruction
     void printInstFull(Instruction inst, std::ostream& outStream) {
         outStream << "Type: " << inst.type << std::endl;
         outStream << "Symbol: " << inst.symbol << std::endl;
@@ -43,7 +46,7 @@ namespace Assembler {
     // the parser stores the current instruction to be
     // translated, and the next line to be turned into
     // an Instruction.
-    Parser::Parser(std::istream& inF) : inFile(inF) {
+    Parser::Parser(std::istream& inF, SymbolTable& s) : inFile(inF), symbols(s) {
         nextLine.clear();
         while(getline(inFile, nextLine)) {
             std::string goodLine = cleanLine(nextLine);
@@ -68,9 +71,11 @@ namespace Assembler {
 
     // translate a raw line of text into an Instruction
     // assume the line is clean, without spaces or comments
-    // "D=M-1" -> type, symbol, dest, comp, jump
+    // "@3" -> type, symbol
+    // "@var" -> type, symbol (get symbol from symbolTable)
+    // "D=M-1" -> type, dest, comp, jump
     // unused fields, like jump above, are set to "null"
-    Instruction lineToInst(std::string line, int lineNum) {
+    Instruction Parser::lineToInst(std::string line, int lineNum) {
         Instruction returnInst;
 
         // first char is '@'
@@ -78,7 +83,20 @@ namespace Assembler {
         // after @      symbol
         if(line.front() == '@') {
             returnInst.type = InstType::A_INST;
-            returnInst.symbol = line.substr(1);
+            std::string maybeSymbol = line.substr(1);
+
+            // if the symbol is an integer, assign it directly
+            if(std::all_of(maybeSymbol.begin(), maybeSymbol.end(), [](unsigned char c) {
+                return std::isdigit(c);
+            })) {
+                returnInst.symbol = maybeSymbol;
+            }
+            // if the symbol is a variable, use symbolTable
+            else {
+                symbols.addVar(maybeSymbol);
+                std::string address = symbols.getNum(maybeSymbol);
+                returnInst.symbol = address;
+            }
         }
 
         // C_INST       type
@@ -146,7 +164,15 @@ namespace Assembler {
     }
 
     // cleanLine(line) gets rid of spaces and comments
+    // this also gets rid of lines with labels so they
+    // are ignored by the parser
     std::string Parser::cleanLine(std::string line) {
+        // if the line is a label, return an empty string
+        // so the line is ignored
+        if (!line.empty() && line.front() == '(' && line.back() == ')') {
+            return "";
+        }
+
         size_t commentI = line.find("//");
         std::string cleanLine = (commentI == std::string::npos) ? line : line.substr(0, commentI);
 

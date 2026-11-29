@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include "code.h"
+#include "symbolTable.h"
 
 using namespace std;
 using namespace Assembler;
@@ -33,8 +34,36 @@ int main() {
         return 1;
     }
 
-    Parser parser(inFile);
+    SymbolTable symbols = SymbolTable();
 
+    Parser parser(inFile, symbols);
+
+    // LOOP 1
+    // identify all the labels and put them into the symbol
+    // table
+    int currentROMAddress = 0;
+    string line;
+    while (getline(inFile, line)) {
+        // remove all spaces from the line
+        erase_if(line, [](unsigned char c) {return std::isspace(c);});
+
+        // if the line is a label, get the name and add it
+        // to the symbol table
+        if(line.front() == '(') {
+            string labelName = line.substr(1, line.find(")")-1);
+            symbols.addLabel(labelName, currentROMAddress);
+        }
+        // increment the current rom address if this was
+        // a real instruction, not a comment or empty line
+        else if(line.front() != '/' && !line.empty()) {
+            currentROMAddress++;
+        }
+    }
+
+    inFile.clear();
+    inFile.seekg(0, ios::beg);
+
+    // LOOP 2
     // loop through every instruction. for every instruction:
     // - get the Instruction object from the parser
     // - hand it off to get translated to machine code
