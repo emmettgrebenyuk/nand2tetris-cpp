@@ -9,6 +9,8 @@ namespace Assembler {
     C_INST   // C instruction, like D=A+1
   };
 
+  std::ostream& operator<<(std::ostream& os, InstType type);
+
   // all the information about an instruction.
   struct Instruction {
     InstType type;
@@ -18,6 +20,14 @@ namespace Assembler {
     std::string jump;
   };
 
+  // print an entire instruction, including empty fields
+  // e.g. print "dest: " for an a-instruction
+  void printInstFull(Instruction inst, std::ostream& outStream);
+
+  // print only non-empty fields for an instruction
+  // e.g. only print type and field for an a instruction
+  void printInstPartial(Instruction inst, std::ostream& outStream);
+
   // the purpose of the parser is to separate the
   // different parts of the instructions and put them
   // into a Instruction object to be translated into
@@ -26,10 +36,11 @@ namespace Assembler {
     public:
       Parser(std::istream& inFile);
 
-      void printParser() const;
+      void printParser(std::ostream& outStream) const;
       bool hasMoreInstructions() const;
       void advance();
       Instruction getCurrentInst();
+      int lineNum;
 
     private:
       std::istream& inFile;
@@ -37,4 +48,4 @@ namespace Assembler {
       std::string nextLine;
       std::string cleanLine(std::string line);
   };
-};  // namespace Assembler
+};
