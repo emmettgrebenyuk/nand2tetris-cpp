@@ -81,7 +81,7 @@ namespace Assembler {
         // first char is '@'
         // A_INST       type
         // after @      symbol
-        if(line.front() == '@') {
+        if(!line.empty() && line.front() == '@') {
             returnInst.type = InstType::A_INST;
             std::string maybeSymbol = line.substr(1);
 
@@ -167,17 +167,17 @@ namespace Assembler {
     // this also gets rid of lines with labels so they
     // are ignored by the parser
     std::string Parser::cleanLine(std::string line) {
-        // if the line is a label, return an empty string
-        // so the line is ignored
-        if (!line.empty() && line.front() == '(' && line.back() == ')') {
-            return "";
-        }
-
         size_t commentI = line.find("//");
         std::string cleanLine = (commentI == std::string::npos) ? line : line.substr(0, commentI);
 
         std::erase_if(cleanLine, [](unsigned char c) {return std::isspace(c);});
 
+        // if the line is a label, return an empty string
+        // so the line is ignored
+        if (!cleanLine.empty() && cleanLine.front() == '(' && cleanLine.back() == ')') {
+            return "";
+        }
+        
         return cleanLine;
     }
 

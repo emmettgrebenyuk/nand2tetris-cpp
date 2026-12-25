@@ -1,0 +1,188 @@
+Before Loop 2: 
+hasMoreInstructions: 1
+currentInst: 
+Type: UNKNOWN
+Dest: 
+Comp: 
+Jump: 
+nextLine: @var
+
+Step 1: 
+hasMoreInstructions: 1
+currentInst: 
+Type: A_INST
+Symbol: 16
+nextLine: @LOOP
+
+Step 2: 
+hasMoreInstructions: 1
+currentInst: 
+Type: A_INST
+Symbol: 1
+nextLine: 0;JMP
+
+Step 3: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: 0
+Jump: JMP
+nextLine: 0
+
+Step 4: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: 0
+Jump: null
+nextLine: D
+
+Step 5: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: D
+Jump: null
+nextLine: A
+
+Step 6: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: A
+Jump: null
+nextLine: M
+
+Step 7: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: M
+Jump: null
+nextLine: 1
+
+Step 8: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: 1
+Jump: null
+nextLine: -1
+
+Step 9: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: -1
+Jump: null
+nextLine: @1
+
+Step 10: 
+hasMoreInstructions: 1
+currentInst: 
+Type: A_INST
+Symbol: 1
+nextLine: @2938
+
+Step 11: 
+hasMoreInstructions: 1
+currentInst: 
+Type: A_INST
+Symbol: 2938
+nextLine: @17
+
+Step 12: 
+hasMoreInstructions: 1
+currentInst: 
+Type: A_INST
+Symbol: 17
+nextLine: ADM=D-M;JLE
+
+Step 13: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: ADM
+Comp: D-M
+Jump: JLE
+nextLine: D=A;JMP
+
+Step 14: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: D
+Comp: A
+Jump: JMP
+nextLine: 0;JLT
+
+Step 15: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: 0
+Jump: JLT
+nextLine: M=D
+
+Step 16: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: M
+Comp: D
+Jump: null
+nextLine: -D
+
+Step 17: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: -D
+Jump: null
+nextLine: AD=M-D;JLE
+
+Step 18: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: AD
+Comp: M-D
+Jump: JLE
+nextLine: D=D|A
+
+Step 19: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: D
+Comp: D|A
+Jump: null
+nextLine: AM=D&M;JEQ
+
+Step 20: 
+hasMoreInstructions: 1
+currentInst: 
+Type: C_INST
+Dest: AM
+Comp: D&M
+Jump: JEQ
+nextLine: !D;JMP
+
+Step 21: 
+hasMoreInstructions: 0
+currentInst: 
+Type: C_INST
+Dest: null
+Comp: !D
+Jump: JMP
+nextLine: 
+

@@ -10,7 +10,7 @@ using namespace Assembler;
 
 int main() {
     // open the input file stream
-    ifstream inFile("./tests/assembler/asm_input1.asm");
+    ifstream inFile("./tests/assembler/asm_input_labels.asm");
 
     if(!inFile.is_open()) {
         cerr << "Failed to open input file." << endl;
@@ -18,7 +18,7 @@ int main() {
     }
 
     // open the output file stream
-    ofstream outFile("./tests/assembler/parser_output1.txt");
+    ofstream outFile("./tests/assembler/parser_output_labels.txt");
 
     if(!outFile.is_open()) {
         cerr << "Failed to open output file." << endl;
@@ -26,14 +26,18 @@ int main() {
     }
     
     SymbolTable symbols = SymbolTable();
-
-    Parser my_parser(inFile, symbols);
     
     int currentROMAddress = 0;
     string line;
     while (getline(inFile, line)) {
-        // remove all spaces from the line
-        erase_if(line, [](unsigned char c) {return std::isspace(c);});
+        size_t commentI = line.find("//");
+        string cleanLine = (commentI == string::npos) ? line : line.substr(0, commentI);
+
+        erase_if(cleanLine, [](unsigned char c) {return isspace(c);});
+
+        if(cleanLine.empty()) {
+            continue;
+        }
 
         // if the line is a label, get the name and add it
         // to the symbol table
@@ -50,6 +54,10 @@ int main() {
 
     inFile.clear();
     inFile.seekg(0, ios::beg);
+
+    Parser my_parser(inFile, symbols);
+    outFile << "Before Loop 2: " << endl;
+    my_parser.printParser(outFile);
 
     int step = 1;
     while(my_parser.hasMoreInstructions()) {

@@ -36,16 +36,20 @@ int main() {
 
     SymbolTable symbols = SymbolTable();
 
-    Parser parser(inFile, symbols);
-
     // LOOP 1
     // identify all the labels and put them into the symbol
     // table
     int currentROMAddress = 0;
     string line;
     while (getline(inFile, line)) {
-        // remove all spaces from the line
-        erase_if(line, [](unsigned char c) {return std::isspace(c);});
+        size_t commentI = line.find("//");
+        string cleanLine = (commentI == string::npos) ? line : line.substr(0, commentI);
+
+        erase_if(cleanLine, [](unsigned char c) {return isspace(c);});
+
+        if(cleanLine.empty()) {
+            continue;
+        }
 
         // if the line is a label, get the name and add it
         // to the symbol table
@@ -62,6 +66,8 @@ int main() {
 
     inFile.clear();
     inFile.seekg(0, ios::beg);
+    
+    Parser parser(inFile, symbols);
 
     // LOOP 2
     // loop through every instruction. for every instruction:
